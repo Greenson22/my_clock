@@ -1,10 +1,9 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:file_picker/file_picker.dart';
 
 import '../../service/countdown_utils.dart';
 import '../formatters/time_input_formatter.dart';
+import 'alarm_sound_picker_dialog.dart';
 import 'emoji_picker_dialog.dart';
 
 class AddTimerSheet extends StatefulWidget {
@@ -26,7 +25,7 @@ class _AddTimerSheetState extends State<AddTimerSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _timeController;
   String _selectedIconChar = '⏱️';
-  File? _selectedAlarmFile;
+  String? _selectedAlarmSound;
 
   @override
   void initState() {
@@ -43,12 +42,13 @@ class _AddTimerSheetState extends State<AddTimerSheet> {
   }
 
   Future<void> _pickAlarmSound() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.audio,
+    final picked = await showAlarmSoundPickerDialog(
+      context,
+      currentSound: _selectedAlarmSound,
     );
-    if (result != null) {
+    if (picked != null) {
       setState(() {
-        _selectedAlarmFile = File(result.files.single.path!);
+        _selectedAlarmSound = picked;
       });
     }
   }
@@ -74,7 +74,7 @@ class _AddTimerSheetState extends State<AddTimerSheet> {
     widget.onAddTimer(
       name,
       _timeController.text,
-      _selectedAlarmFile?.path,
+      _selectedAlarmSound,
       _selectedIconChar,
     );
   }
@@ -90,9 +90,7 @@ class _AddTimerSheetState extends State<AddTimerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final String alarmSoundText = _selectedAlarmFile != null
-        ? _selectedAlarmFile!.path.split('/').last
-        : 'Default';
+    final String alarmSoundText = getAlarmSoundLabel(_selectedAlarmSound);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),

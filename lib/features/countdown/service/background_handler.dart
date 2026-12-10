@@ -81,14 +81,24 @@ void onStart(ServiceInstance service) async {
           timer.isPaused = true;
 
           // ... (logika memutar audio tetap sama) ...
-          if (timer.alarmSound != null && timer.alarmSound!.isNotEmpty) {
+          final sound = timer.alarmSound;
+          if (sound != null && sound.isNotEmpty && !sound.startsWith('default:')) {
             try {
-              await audioPlayer.setFilePath(timer.alarmSound!);
+              await audioPlayer.setFilePath(sound);
               audioPlayer.setLoopMode(LoopMode.one);
               audioPlayer.play();
             } catch (e) {
               FlutterRingtonePlayer().playAlarm(looping: true);
             }
+          } else if (sound == 'default:ringtone') {
+            FlutterRingtonePlayer().playRingtone(looping: true);
+          } else if (sound == 'default:notification') {
+            FlutterRingtonePlayer().play(
+              android: AndroidSounds.notification,
+              ios: IosSounds.glass,
+              looping: true,
+              asAlarm: true,
+            );
           } else {
             FlutterRingtonePlayer().playAlarm(looping: true);
           }

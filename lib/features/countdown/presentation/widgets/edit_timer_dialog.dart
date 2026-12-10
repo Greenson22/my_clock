@@ -1,10 +1,10 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/presentation/widgets/base_popup_dialog.dart';
 import '../../service/countdown_model.dart';
 import '../../service/countdown_utils.dart';
+import 'alarm_sound_picker_dialog.dart';
 
 class EditTimerDialog extends StatefulWidget {
   final CountdownTimer? timer;
@@ -140,10 +140,13 @@ class _EditTimerDialogState extends State<EditTimerDialog> {
   }
 
   Future<void> _pickAlarmSound() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.audio);
-    if (result != null && result.files.single.path != null) {
+    final picked = await showAlarmSoundPickerDialog(
+      context,
+      currentSound: _alarmSoundPath,
+    );
+    if (picked != null) {
       setState(() {
-        _alarmSoundPath = result.files.single.path;
+        _alarmSoundPath = picked;
       });
     }
   }
@@ -249,9 +252,7 @@ class _EditTimerDialogState extends State<EditTimerDialog> {
                     onPressed: _pickAlarmSound,
                     icon: const Icon(Icons.music_note),
                     label: Text(
-                      _alarmSoundPath != null && _alarmSoundPath!.isNotEmpty
-                          ? _alarmSoundPath!.split('/').last
-                          : 'Suara Alarm: Default',
+                      'Suara: ${getAlarmSoundLabel(_alarmSoundPath)}',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

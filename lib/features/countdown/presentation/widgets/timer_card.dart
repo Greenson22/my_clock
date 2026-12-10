@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
+import '../../../../core/presentation/widgets/app_popup_menu.dart';
 import '../../service/countdown_model.dart';
 import '../../service/countdown_utils.dart';
 
@@ -101,12 +102,24 @@ class TimerCard extends StatelessWidget {
                           style: const TextStyle(fontSize: 18),
                         ),
                       ),
-                      PopupMenuButton<String>(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        style: IconButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
+                      AppPopupMenuButton<String>(
+                        icon: Icons.more_vert_rounded,
+                        iconColor: colorScheme.onSurfaceVariant,
+                        iconSize: 20,
+                        items: const [
+                          AppPopupMenuItemData<String>(
+                            value: 'reset',
+                            label: 'Reset',
+                            icon: Icons.refresh_rounded,
+                          ),
+                          AppPopupMenuItemData<String>(
+                            value: 'delete',
+                            label: 'Hapus',
+                            icon: Icons.delete_outline_rounded,
+                            isDestructive: true,
+                            showDividerBefore: true,
+                          ),
+                        ],
                         onSelected: (value) {
                           if (value == 'reset') {
                             onReset();
@@ -114,34 +127,6 @@ class TimerCard extends StatelessWidget {
                             onDelete();
                           }
                         },
-                        itemBuilder: (BuildContext context) =>
-                            <PopupMenuEntry<String>>[
-                              const PopupMenuItem<String>(
-                                value: 'reset',
-                                child: ListTile(
-                                  leading: Icon(Icons.refresh),
-                                  title: Text('Reset'),
-                                ),
-                              ),
-                              const PopupMenuItem<String>(
-                                value: 'delete',
-                                child: ListTile(
-                                  leading: Icon(
-                                    Icons.delete_outline,
-                                    color: Colors.red,
-                                  ),
-                                  title: Text(
-                                    'Hapus',
-                                    style: TextStyle(color: Colors.red),
-                                  ),
-                                ),
-                              ),
-                            ],
-                        icon: Icon(
-                          Icons.more_vert_rounded,
-                          size: 20,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
                       ),
                     ],
                   ),

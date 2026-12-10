@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/presentation/widgets/confirm_dialog.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 
@@ -184,62 +185,28 @@ class _CountdownPageState extends State<CountdownPage> {
     );
   }
 
-  Future<void> _showDeleteConfirmationDialog(CountdownTimer timer) {
-    return showDialog<void>(
+  Future<void> _showDeleteConfirmationDialog(CountdownTimer timer) async {
+    final confirmed = await ConfirmDialog.show(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Hapus Timer'),
-          content: Text(
-            'Apakah Anda yakin ingin menghapus timer "${timer.name}"?',
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Batal'),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-              child: const Text('Hapus'),
-              onPressed: () {
-                _service.invoke('removeTimer', {'id': timer.id});
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
+      title: 'Hapus Timer',
+      message: 'Apakah Anda yakin ingin menghapus timer "${timer.name}"?',
+      confirmText: 'Hapus',
     );
+    if (confirmed) {
+      _service.invoke('removeTimer', {'id': timer.id});
+    }
   }
 
-  Future<void> _showClearAllConfirmationDialog() {
-    return showDialog<void>(
+  Future<void> _showClearAllConfirmationDialog() async {
+    final confirmed = await ConfirmDialog.show(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Konfirmasi'),
-          content: const Text('Apakah Anda yakin ingin menghapus semua timer?'),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Batal'),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-              child: const Text('Hapus Semua'),
-              onPressed: () {
-                _clearAllTimers();
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
+      title: 'Hapus Semua Timer',
+      message: 'Apakah Anda yakin ingin menghapus semua timer?',
+      confirmText: 'Hapus Semua',
     );
+    if (confirmed) {
+      _clearAllTimers();
+    }
   }
 
   Future<void> _showEditTimerDialog(CountdownTimer timer) async {

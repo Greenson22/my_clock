@@ -1,6 +1,8 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/presentation/widgets/base_popup_dialog.dart';
+
 class DefaultAlarmSound {
   final String id;
   final String label;
@@ -53,32 +55,46 @@ Future<String?> showAlarmSoundPickerDialog(
   return showDialog<String>(
     context: context,
     builder: (dialogContext) {
-      return AlertDialog(
-        title: const Text('Pilih Suara Alarm'),
-        contentPadding: const EdgeInsets.only(top: 12, bottom: 8),
+      final theme = Theme.of(dialogContext);
+      final colorScheme = theme.colorScheme;
+      return BasePopupDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.music_note_rounded, color: Colors.white, size: 22),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Pilih Suara Alarm',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ],
+        ),
+        themeColor: colorScheme.primary,
+        titleColor: Colors.white,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const SizedBox(height: 6),
             ...kDefaultAlarmSounds.map((sound) {
               final isSelected = effectiveCurrent == sound.id;
               return ListTile(
                 leading: Icon(
                   sound.icon,
-                  color: isSelected
-                      ? Theme.of(dialogContext).colorScheme.primary
-                      : null,
+                  color: isSelected ? colorScheme.primary : null,
                 ),
                 title: Text(sound.label),
                 trailing: isSelected
-                    ? Icon(
-                        Icons.check_rounded,
-                        color: Theme.of(dialogContext).colorScheme.primary,
-                      )
+                    ? Icon(Icons.check_rounded, color: colorScheme.primary)
                     : null,
                 onTap: () => Navigator.of(dialogContext).pop(sound.id),
               );
             }),
-            const Divider(),
+            const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.folder_open_rounded),
               title: const Text('Pilih File Audio...'),
@@ -95,12 +111,18 @@ Future<String?> showAlarmSoundPickerDialog(
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Batal'),
+        footer: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Batal'),
+              ),
+            ],
           ),
-        ],
+        ),
       );
     },
   );

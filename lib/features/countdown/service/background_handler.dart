@@ -93,13 +93,22 @@ void onStart(ServiceInstance service) async {
           final sound = timer.alarmSound;
           if (sound != null && sound.isNotEmpty && !sound.startsWith('default:')) {
             try {
+              final idx = sound.indexOf('#t=');
+              final filePath = idx == -1 ? sound : sound.substring(0, idx);
+              final startSeconds = idx == -1
+                  ? 0
+                  : (int.tryParse(sound.substring(idx + 3)) ?? 0);
+
               await audioPlayer.setAndroidAudioAttributes(
                 const AndroidAudioAttributes(
                   contentType: AndroidAudioContentType.sonification,
                   usage: AndroidAudioUsage.alarm,
                 ),
               );
-              await audioPlayer.setFilePath(sound);
+              await audioPlayer.setFilePath(filePath);
+              if (startSeconds > 0) {
+                await audioPlayer.seek(Duration(seconds: startSeconds));
+              }
               audioPlayer.setLoopMode(LoopMode.one);
               audioPlayer.play();
             } catch (e) {

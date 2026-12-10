@@ -133,7 +133,8 @@ void onStart(ServiceInstance service) async {
                   AndroidNotificationAction(
                     kStopAlarmActionId,
                     'Matikan Alarm',
-                    cancelNotification: false,
+                    cancelNotification: true,
+                    showsUserInterface: true,
                   ),
                 ],
               ),

@@ -148,16 +148,37 @@ class TimerCard extends StatelessWidget {
                   CircularPercentIndicator(
                     radius: 42.0,
                     lineWidth: 6.0,
-                    percent: progress,
-                    center: isDone
-                        ? Icon(
-                            Icons.alarm_on_rounded,
-                            size: 36,
-                            color: stateColor,
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: FittedBox(
+                    percent: isDone ? 1.0 : progress,
+                    center: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: isDone
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.alarm_on_rounded,
+                                  size: 20,
+                                  color: stateColor,
+                                ),
+                                const SizedBox(height: 2),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    formatDuration(
+                                      timer.initialDurationSeconds,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      fontFamily: 'monospace',
+                                      letterSpacing: -0.5,
+                                      color: stateColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 formatDuration(timer.remainingSeconds),
@@ -170,7 +191,7 @@ class TimerCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          ),
+                    ),
                     progressColor: stateColor,
                     backgroundColor: stateColor.withValues(alpha: 0.15),
                     circularStrokeCap: CircularStrokeCap.round,

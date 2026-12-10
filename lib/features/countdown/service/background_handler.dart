@@ -49,6 +49,7 @@ void onStart(ServiceInstance service) async {
     // [MODIFIKASI 1: TAMBAHKAN BLOK INI DI PALING ATAS onTick]
     // Ini adalah "listener" baru kita. Ia memeriksa SharedPreferences setiap detik.
     final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
     final bool stopAlarmFlag =
         prefs.getBool('STOP_ALARM_VIA_NOTIFICATION_FLAG') ?? false;
 

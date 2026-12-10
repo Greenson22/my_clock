@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_alarm_clock/flutter_alarm_clock.dart';
+import '../../../core/presentation/widgets/base_popup_dialog.dart';
+import '../../../core/presentation/widgets/confirm_dialog.dart';
 import '../service/alarm_model.dart';
 import '../service/alarm_service.dart';
 import '../widgets/add_alarm_sheet.dart';
@@ -45,10 +47,18 @@ class _AlarmPageState extends State<AlarmPage> {
     });
   }
 
-  void _deleteAlarm(String id) {
-    setState(() {
-      _alarmService.deleteAlarm(id);
-    });
+  Future<void> _confirmDeleteAlarm(Alarm alarm) async {
+    final confirmed = await ConfirmDialog.show(
+      context: context,
+      title: 'Hapus Alarm',
+      message: 'Apakah Anda yakin ingin menghapus alarm "${alarm.label}"?',
+      confirmText: 'Hapus',
+    );
+    if (confirmed) {
+      setState(() {
+        _alarmService.deleteAlarm(alarm.id);
+      });
+    }
   }
 
   // Fungsi untuk update nama alarm
@@ -60,10 +70,35 @@ class _AlarmPageState extends State<AlarmPage> {
   }
 
   void _showAddAlarmSheet() {
-    showModalBottomSheet(
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      builder: (_) => AddAlarmSheet(onAddAlarm: _addAlarm),
+      builder: (dialogContext) {
+        final colorScheme = Theme.of(dialogContext).colorScheme;
+        return BasePopupDialog(
+          title: const Row(
+            children: [
+              Icon(Icons.alarm_add_rounded, color: Colors.white, size: 22),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Tambah Alarm Baru',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          themeColor: colorScheme.primary,
+          titleColor: Colors.white,
+          content: SingleChildScrollView(
+            child: AddAlarmSheet(onAddAlarm: _addAlarm),
+          ),
+          footer: const SizedBox.shrink(),
+        );
+      },
     );
   }
 
@@ -91,9 +126,10 @@ class _AlarmPageState extends State<AlarmPage> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddAlarmSheet,
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text("Alarm Baru"),
       ),
       body: _alarmService.alarms.isEmpty
           ? Center(
@@ -121,7 +157,7 @@ class _AlarmPageState extends State<AlarmPage> {
                 return AlarmCard(
                   alarm: alarm,
                   onToggle: () => _toggleAlarm(alarm.id),
-                  onDelete: () => _deleteAlarm(alarm.id),
+                  onDelete: () => _confirmDeleteAlarm(alarm),
                   // Panggil dialog edit saat card diklik
                   onEdit: () => _showEditAlarmDialog(alarm),
                 );

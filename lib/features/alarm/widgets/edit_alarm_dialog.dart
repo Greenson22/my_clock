@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/presentation/widgets/base_popup_dialog.dart';
 import '../service/alarm_model.dart';
 
 class EditAlarmDialog extends StatefulWidget {
@@ -35,23 +36,51 @@ class _EditAlarmDialogState extends State<EditAlarmDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Ubah Nama Alarm'),
-      content: TextField(
-        controller: _labelController,
-        autofocus: true,
-        decoration: const InputDecoration(
-          labelText: 'Nama alarm',
-          border: OutlineInputBorder(),
+    final colorScheme = Theme.of(context).colorScheme;
+    return BasePopupDialog(
+      title: const Row(
+        children: [
+          Icon(Icons.edit_rounded, color: Colors.white, size: 20),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Ubah Nama Alarm',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ],
+      ),
+      themeColor: colorScheme.primary,
+      titleColor: Colors.white,
+      content: Padding(
+        padding: const EdgeInsets.all(16),
+        child: TextField(
+          controller: _labelController,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Nama alarm',
+            border: OutlineInputBorder(),
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Batal'),
+      footer: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Batal'),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(onPressed: _handleSave, child: const Text('Simpan')),
+          ],
         ),
-        FilledButton(onPressed: _handleSave, child: const Text('Simpan')),
-      ],
+      ),
     );
   }
 }

@@ -131,7 +131,7 @@ class TimerCard extends StatelessWidget {
                     ],
                   ),
                   CircularPercentIndicator(
-                    radius: 42.0,
+                    radius: 40.0,
                     lineWidth: 6.0,
                     percent: isDone ? 1.0 : progress,
                     center: Padding(
@@ -249,7 +249,7 @@ class TimerCard extends StatelessWidget {
           ),
           if (isReorderEnabled)
             Positioned(
-              top: 8,
+              top: 6,
               left: 0,
               right: 0,
               child: Align(
@@ -257,20 +257,20 @@ class TimerCard extends StatelessWidget {
                 child: Column(
                   children: [
                     Container(
-                      width: 32,
-                      height: 3,
+                      width: 20,
+                      height: 2,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withOpacity(0.6),
-                        borderRadius: BorderRadius.circular(2),
+                        color: Colors.grey.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(1),
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Container(
-                      width: 32,
-                      height: 3,
+                      width: 20,
+                      height: 2,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withOpacity(0.6),
-                        borderRadius: BorderRadius.circular(2),
+                        color: Colors.grey.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(1),
                       ),
                     ),
                   ],

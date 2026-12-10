@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_background_service_android/flutter_background_service_android.dart';
@@ -85,6 +86,12 @@ void onStart(ServiceInstance service) async {
           final sound = timer.alarmSound;
           if (sound != null && sound.isNotEmpty && !sound.startsWith('default:')) {
             try {
+              await audioPlayer.setAndroidAudioAttributes(
+                const AndroidAudioAttributes(
+                  contentType: AndroidAudioContentType.sonification,
+                  usage: AndroidAudioUsage.alarm,
+                ),
+              );
               await audioPlayer.setFilePath(sound);
               audioPlayer.setLoopMode(LoopMode.one);
               audioPlayer.play();
@@ -92,7 +99,12 @@ void onStart(ServiceInstance service) async {
               FlutterRingtonePlayer().playAlarm(looping: true);
             }
           } else if (sound == 'default:ringtone') {
-            FlutterRingtonePlayer().playRingtone(looping: true);
+            FlutterRingtonePlayer().play(
+              android: AndroidSounds.ringtone,
+              ios: IosSounds.electronic,
+              looping: true,
+              asAlarm: true,
+            );
           } else if (sound == 'default:notification') {
             FlutterRingtonePlayer().play(
               android: AndroidSounds.notification,

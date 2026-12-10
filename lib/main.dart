@@ -22,8 +22,8 @@ void onDidReceiveNotificationResponse(NotificationResponse response) async {
     // Kita HARUS menginisialisasi plugin yang diperlukan di sini secara manual.
     DartPluginRegistrant.ensureInitialized();
 
-    // Alih-alih service.invoke(), kita gunakan SharedPreferences sebagai "papan pesan"
-    // yang dapat dibaca oleh background service yang sedang berjalan.
+    FlutterBackgroundService().invoke('stopAlarm');
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('STOP_ALARM_VIA_NOTIFICATION_FLAG', true);
   }
@@ -33,6 +33,9 @@ void onDidReceiveNotificationResponse(NotificationResponse response) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Permission.notification.request();
+  if (await Permission.ignoreBatteryOptimizations.isDenied) {
+    await Permission.ignoreBatteryOptimizations.request();
+  }
 
   final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 

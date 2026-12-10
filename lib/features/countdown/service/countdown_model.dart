@@ -6,7 +6,7 @@ class CountdownTimer {
   int remainingSeconds;
   bool isPaused;
   bool isDone;
-  final String? alarmSound;
+  String? alarmSound;
   String? iconChar;
 
   CountdownTimer({

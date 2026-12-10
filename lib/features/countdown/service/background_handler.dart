@@ -330,6 +330,20 @@ void onStart(ServiceInstance service) async {
     }
   });
 
+  service.on('updateTimerAlarmSound').listen((data) async {
+    if (data == null) return;
+    try {
+      final timerToUpdate = activeTimers.firstWhere((t) => t.id == data['id']);
+      timerToUpdate.alarmSound = data['alarmSound'] as String?;
+      await saveTimersToDisk(activeTimers);
+      service.invoke('updateTimers', {
+        'timers': activeTimers.map((t) => t.toJson()).toList(),
+      });
+    } catch (e) {
+      // Timer tidak ditemukan
+    }
+  });
+
   service.on('updateTimerDuration').listen((data) async {
     if (data == null) return;
     try {

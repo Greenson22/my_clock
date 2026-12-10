@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 
@@ -7,8 +6,7 @@ import '../service/countdown_model.dart';
 import '../service/countdown_utils.dart';
 import 'widgets/add_timer_sheet.dart';
 import 'widgets/timer_card.dart';
-import 'widgets/emoji_picker_dialog.dart';
-import 'formatters/time_input_formatter.dart';
+import 'widgets/edit_timer_dialog.dart';
 
 class CountdownPage extends StatefulWidget {
   const CountdownPage({super.key});
@@ -261,121 +259,42 @@ class _CountdownPageState extends State<CountdownPage> {
   }
 
   Future<void> _showEditTimerDialog(CountdownTimer timer) async {
-    final TextEditingController nameController = TextEditingController(
-      text: timer.name,
-    );
-    final TextEditingController timeController = TextEditingController(
-      text: formatDuration(timer.initialDurationSeconds),
-    );
-
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Ubah Timer'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    _showEditIconDialog(timer);
-                  },
-                  borderRadius: BorderRadius.circular(50),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          timer.iconChar ?? '⏱️',
-                          style: const TextStyle(fontSize: 40),
-                        ),
-                        const SizedBox(width: 10),
-                        const Icon(Icons.edit_outlined, color: Colors.grey),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: nameController,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama timer',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: timeController,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: 'monospace',
-                  ),
-                  decoration: InputDecoration(
-                    labelText: 'Durasi (JJ:MM:DD)',
-                    prefixIcon: const Icon(Icons.timer_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(6),
-                    TimeInputFormatter(),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Batal'),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            FilledButton(
-              child: const Text('Simpan'),
-              onPressed: () {
-                if (nameController.text.isNotEmpty &&
-                    nameController.text != timer.name) {
-                  _service.invoke('updateTimerName', {
-                    'id': timer.id,
-                    'name': nameController.text,
-                  });
-                }
-                final newDurationSeconds = parseDuration(timeController.text);
-                if (newDurationSeconds > 0 &&
-                    newDurationSeconds != timer.initialDurationSeconds) {
-                  _service.invoke('updateTimerDuration', {
-                    'id': timer.id,
-                    'duration': newDurationSeconds,
-                  });
-                }
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Future<void> _showEditIconDialog(CountdownTimer timer) async {
     return showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return EmojiPickerDialog(
-          initialEmoji: timer.iconChar,
-          onEmojiSelected: (emoji) {
-            _service.invoke('updateTimerIcon', {
-              'id': timer.id,
-              'iconChar': emoji,
-            });
+        return EditTimerDialog(
+          timer: timer,
+          onSave: ({
+            required iconChar,
+            required name,
+            required durationSeconds,
+            required alarmSound,
+          }) {
+            if (iconChar != null && iconChar != timer.iconChar) {
+              _service.invoke('updateTimerIcon', {
+                'id': timer.id,
+                'iconChar': iconChar,
+              });
+            }
+            if (name.isNotEmpty && name != timer.name) {
+              _service.invoke('updateTimerName', {
+                'id': timer.id,
+                'name': name,
+              });
+            }
+            if (durationSeconds > 0 &&
+                durationSeconds != timer.initialDurationSeconds) {
+              _service.invoke('updateTimerDuration', {
+                'id': timer.id,
+                'duration': durationSeconds,
+              });
+            }
+            if (alarmSound != timer.alarmSound) {
+              _service.invoke('updateTimerAlarmSound', {
+                'id': timer.id,
+                'alarmSound': alarmSound,
+              });
+            }
           },
         );
       },

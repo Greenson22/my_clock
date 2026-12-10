@@ -33,21 +33,47 @@ class TimerCard extends StatelessWidget {
     final Color stateColor;
     final theme = Theme.of(context);
 
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = theme.brightness == Brightness.dark;
+
     if (isDone) {
       stateColor = Colors.orange.shade700;
     } else if (isPaused) {
-      stateColor = Colors.grey.shade500;
+      stateColor = colorScheme.outline;
     } else {
-      stateColor = theme.colorScheme.primary;
+      stateColor = colorScheme.primary;
+    }
+
+    final Color cardBgColor;
+    final Color borderColor;
+    if (isDone) {
+      cardBgColor = isDark
+          ? Colors.orange.shade900.withValues(alpha: 0.25)
+          : Colors.orange.shade50;
+      borderColor = Colors.orange.shade300.withValues(alpha: 0.7);
+    } else if (!isPaused) {
+      cardBgColor = Color.alphaBlend(
+        colorScheme.primaryContainer.withValues(alpha: isDark ? 0.35 : 0.45),
+        colorScheme.surface,
+      );
+      borderColor = colorScheme.primary.withValues(alpha: 0.45);
+    } else {
+      cardBgColor = colorScheme.surfaceContainerLow;
+      borderColor = colorScheme.outlineVariant.withValues(alpha: 0.5);
     }
 
     final double progress = timer.initialDurationSeconds > 0
-        ? timer.remainingSeconds / timer.initialDurationSeconds
+        ? (timer.remainingSeconds / timer.initialDurationSeconds).clamp(0.0, 1.0)
         : 0.0;
 
     return Card(
-      elevation: isPaused ? 0.5 : 2.0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      elevation: isDone ? 4.0 : (isPaused ? 0.5 : 2.0),
+      color: cardBgColor,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: borderColor, width: isDone ? 1.5 : 1.0),
+      ),
       clipBehavior:
           Clip.antiAlias, // Penting agar Positioned tidak keluar dari Card
       child: Stack(
@@ -56,19 +82,31 @@ class TimerCard extends StatelessWidget {
             onTap: onEdit,
             borderRadius: BorderRadius.circular(24),
             child: Padding(
-              padding: const EdgeInsets.all(10.0),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        timer.iconChar ?? '⏱️',
-                        style: const TextStyle(fontSize: 24),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: stateColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          timer.iconChar ?? '⏱️',
+                          style: const TextStyle(fontSize: 18),
+                        ),
                       ),
                       PopupMenuButton<String>(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                         onSelected: (value) {
                           if (value == 'reset') {
                             onReset();
@@ -100,29 +138,41 @@ class TimerCard extends StatelessWidget {
                               ),
                             ],
                         icon: Icon(
-                          Icons.more_vert,
-                          color: Colors.grey.shade600,
+                          Icons.more_vert_rounded,
+                          size: 20,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                   CircularPercentIndicator(
-                    radius: 41.0,
-                    lineWidth: 8.0,
+                    radius: 42.0,
+                    lineWidth: 6.0,
                     percent: progress,
                     center: isDone
-                        ? Icon(Icons.alarm_on, size: 36, color: stateColor)
-                        : Text(
-                            formatDuration(timer.remainingSeconds),
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
-                              color: theme.colorScheme.onSurface,
+                        ? Icon(
+                            Icons.alarm_on_rounded,
+                            size: 36,
+                            color: stateColor,
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                formatDuration(timer.remainingSeconds),
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'monospace',
+                                  letterSpacing: -0.5,
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
                             ),
                           ),
                     progressColor: stateColor,
-                    backgroundColor: stateColor.withOpacity(0.2),
+                    backgroundColor: stateColor.withValues(alpha: 0.15),
                     circularStrokeCap: CircularStrokeCap.round,
                   ),
                   Column(
@@ -132,39 +182,57 @@ class TimerCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: colorScheme.onSurface,
                         ),
                       ),
-                      // [MODIFIKASI FINAL] Spasi 1px ini dihapus
-                      // const SizedBox(height: 1),
+                      const SizedBox(height: 4),
                       if (isDone)
                         FilledButton.icon(
-                          icon: const Icon(Icons.alarm_off, size: 16),
+                          icon: const Icon(Icons.alarm_off_rounded, size: 16),
                           label: const Text("Matikan"),
                           onPressed: onStopAlarm,
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.orange.shade700,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 0,
+                            ),
+                            minimumSize: const Size(0, 34),
+                            shape: const StadiumBorder(),
                           ),
                         )
                       else if (isPaused)
                         IconButton.filled(
                           iconSize: 22,
-                          icon: const Icon(Icons.play_arrow),
+                          icon: const Icon(Icons.play_arrow_rounded),
                           onPressed: onResume,
                           tooltip: 'Lanjutkan',
+                          style: IconButton.styleFrom(
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            minimumSize: const Size(42, 36),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
                         )
                       else
                         IconButton.filled(
                           iconSize: 22,
-                          icon: const Icon(Icons.pause),
+                          icon: const Icon(Icons.pause_rounded),
                           onPressed: onPause,
                           tooltip: 'Jeda',
                           style: IconButton.styleFrom(
-                            backgroundColor:
-                                theme.colorScheme.secondaryContainer,
+                            backgroundColor: colorScheme.secondaryContainer,
+                            foregroundColor: colorScheme.onSecondaryContainer,
+                            minimumSize: const Size(42, 36),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
                         ),
                     ],

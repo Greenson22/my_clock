@@ -4,7 +4,6 @@ import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 
 import '../service/countdown_model.dart';
 import '../service/countdown_utils.dart';
-import 'widgets/add_timer_sheet.dart';
 import 'widgets/timer_card.dart';
 import 'widgets/edit_timer_dialog.dart';
 
@@ -50,23 +49,6 @@ class _CountdownPageState extends State<CountdownPage> {
 
     // Minta data timer awal setelah semuanya siap
     _service.invoke('requestInitialTimers');
-  }
-
-  void _addTimer(
-    String name,
-    String timeString,
-    String? alarmSoundPath,
-    String? iconChar,
-  ) {
-    final int totalSeconds = parseDuration(timeString);
-    if (totalSeconds > 0) {
-      _service.invoke('addTimer', {
-        'duration': totalSeconds,
-        'name': name,
-        'alarmSound': alarmSoundPath,
-        'iconChar': iconChar,
-      });
-    }
   }
 
   void _stopAlarm() => _service.invoke('stopAlarm');
@@ -178,23 +160,25 @@ class _CountdownPageState extends State<CountdownPage> {
   }
 
   void _showAddTimerSheet() {
-    showModalBottomSheet(
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: AddTimerSheet(
-            onAddTimer: (name, timeString, alarmSoundPath, iconChar) {
-              _addTimer(name, timeString, alarmSoundPath, iconChar);
-              Navigator.pop(context);
-            },
-          ),
+      builder: (BuildContext context) {
+        return EditTimerDialog(
+          onSave: ({
+            required iconChar,
+            required name,
+            required durationSeconds,
+            required alarmSound,
+          }) {
+            if (durationSeconds > 0) {
+              _service.invoke('addTimer', {
+                'duration': durationSeconds,
+                'name': name.isEmpty ? defaultTimerName : name,
+                'alarmSound': alarmSound,
+                'iconChar': iconChar,
+              });
+            }
+          },
         );
       },
     );

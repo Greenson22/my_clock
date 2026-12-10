@@ -206,8 +206,31 @@ class _CountdownPageState extends State<CountdownPage> {
       message: 'Apakah Anda yakin ingin menghapus semua timer?',
       confirmText: 'Hapus Semua',
     );
-    if (confirmed) {
+    if (confirmed && mounted) {
+      final deletedTimers = List<CountdownTimer>.from(_activeTimers);
       _clearAllTimers();
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Semua timer telah dihapus'),
+            duration: const Duration(seconds: 5),
+            action: SnackBarAction(
+              label: 'Urungkan',
+              onPressed: () {
+                for (final t in deletedTimers) {
+                  _service.invoke('addTimer', {
+                    'duration': t.initialDurationSeconds,
+                    'name': t.name,
+                    'alarmSound': t.alarmSound,
+                    'iconChar': t.iconChar,
+                    'nameColor': t.nameColor,
+                  });
+                }
+              },
+            ),
+          ),
+        );
     }
   }
 

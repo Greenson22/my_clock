@@ -36,9 +36,13 @@ class TimerCard extends StatelessWidget {
 
     final ColorScheme colorScheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
+    final Color? customColor =
+        timer.nameColor != null ? Color(timer.nameColor!) : null;
 
     if (isDone) {
       stateColor = Colors.orange.shade700;
+    } else if (customColor != null) {
+      stateColor = customColor;
     } else if (isPaused) {
       stateColor = colorScheme.outline;
     } else {
@@ -53,11 +57,12 @@ class TimerCard extends StatelessWidget {
           : Colors.orange.shade50;
       borderColor = Colors.orange.shade300.withValues(alpha: 0.7);
     } else if (!isPaused) {
+      final accentColor = customColor ?? colorScheme.primaryContainer;
       cardBgColor = Color.alphaBlend(
-        colorScheme.primaryContainer.withValues(alpha: isDark ? 0.35 : 0.45),
+        accentColor.withValues(alpha: isDark ? 0.3 : 0.18),
         colorScheme.surface,
       );
-      borderColor = colorScheme.primary.withValues(alpha: 0.45);
+      borderColor = stateColor.withValues(alpha: 0.45);
     } else {
       cardBgColor = colorScheme.surfaceContainerLow;
       borderColor = colorScheme.outlineVariant.withValues(alpha: 0.5);
@@ -172,7 +177,7 @@ class TimerCard extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                   fontFamily: 'monospace',
                                   letterSpacing: -0.5,
-                                  color: colorScheme.onSurface,
+                                  color: customColor ?? colorScheme.onSurface,
                                 ),
                               ),
                             ),

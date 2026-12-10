@@ -41,7 +41,7 @@ Future<List<CountdownTimer>> loadTimersFromDisk() async {
 void onStart(ServiceInstance service) async {
   DartPluginRegistrant.ensureInitialized();
 
-  final audioPlayer = AudioPlayer();
+  final audioPlayer = AudioPlayer(handleAudioSessionActivation: false);
   final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
   List<CountdownTimer> activeTimers = [];
   Timer? globalTicker;

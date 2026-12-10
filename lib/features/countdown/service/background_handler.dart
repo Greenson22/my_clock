@@ -66,8 +66,15 @@ void onStart(ServiceInstance service) async {
       for (final timer in activeTimers) {
         if (timer.isDone) {
           flutterLocalNotificationsPlugin.cancel(timer.id.hashCode);
+          timer.isDone = false;
+          timer.isPaused = true;
+          timer.remainingSeconds = timer.initialDurationSeconds;
         }
       }
+      await saveTimersToDisk(activeTimers);
+      service.invoke('update', {
+        'timers': activeTimers.map((t) => t.toJson()).toList(),
+      });
     }
     // --- AKHIR BLOK MODIFIKASI 1 ---
 
@@ -226,14 +233,21 @@ void onStart(ServiceInstance service) async {
   }
   service.on('stopService').listen((event) => service.stopSelf());
 
-  service.on('stopAlarm').listen((event) {
+  service.on('stopAlarm').listen((event) async {
     audioPlayer.stop();
     FlutterRingtonePlayer().stop();
     for (final timer in activeTimers) {
       if (timer.isDone) {
         flutterLocalNotificationsPlugin.cancel(timer.id.hashCode);
+        timer.isDone = false;
+        timer.isPaused = true;
+        timer.remainingSeconds = timer.initialDurationSeconds;
       }
     }
+    await saveTimersToDisk(activeTimers);
+    service.invoke('update', {
+      'timers': activeTimers.map((t) => t.toJson()).toList(),
+    });
   });
 
   // [MODIFIKASI 2: HAPUS LISTENER INI]

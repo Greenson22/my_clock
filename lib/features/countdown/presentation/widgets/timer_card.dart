@@ -191,7 +191,9 @@ class TimerCard extends StatelessWidget {
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
-                          color: colorScheme.onSurface,
+                          color: timer.nameColor != null
+                              ? Color(timer.nameColor!)
+                              : colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),

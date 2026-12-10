@@ -280,6 +280,7 @@ void onStart(ServiceInstance service) async {
       isPaused: true,
       alarmSound: data['alarmSound'] as String?,
       iconChar: data['iconChar'] as String?,
+      nameColor: data['nameColor'] as int?,
     );
     activeTimers.add(newTimer);
     await saveTimersToDisk(activeTimers);
@@ -354,6 +355,20 @@ void onStart(ServiceInstance service) async {
     }
   });
 
+  service.on('updateTimerNameColor').listen((data) async {
+    if (data == null) return;
+    try {
+      final timerToUpdate = activeTimers.firstWhere((t) => t.id == data['id']);
+      timerToUpdate.nameColor = data['nameColor'] as int?;
+      await saveTimersToDisk(activeTimers);
+      service.invoke('updateTimers', {
+        'timers': activeTimers.map((t) => t.toJson()).toList(),
+      });
+    } catch (e) {
+      // Timer tidak ditemukan
+    }
+  });
+
   service.on('updateTimerName').listen((data) async {
     if (data == null) return;
     try {
@@ -368,11 +383,39 @@ void onStart(ServiceInstance service) async {
     }
   });
 
+  service.on('updateTimerNameColor').listen((data) async {
+    if (data == null) return;
+    try {
+      final timerToUpdate = activeTimers.firstWhere((t) => t.id == data['id']);
+      timerToUpdate.nameColor = data['nameColor'] as int?;
+      await saveTimersToDisk(activeTimers);
+      service.invoke('updateTimers', {
+        'timers': activeTimers.map((t) => t.toJson()).toList(),
+      });
+    } catch (e) {
+      // Timer tidak ditemukan
+    }
+  });
+
   service.on('updateTimerAlarmSound').listen((data) async {
     if (data == null) return;
     try {
       final timerToUpdate = activeTimers.firstWhere((t) => t.id == data['id']);
       timerToUpdate.alarmSound = data['alarmSound'] as String?;
+      await saveTimersToDisk(activeTimers);
+      service.invoke('updateTimers', {
+        'timers': activeTimers.map((t) => t.toJson()).toList(),
+      });
+    } catch (e) {
+      // Timer tidak ditemukan
+    }
+  });
+
+  service.on('updateTimerNameColor').listen((data) async {
+    if (data == null) return;
+    try {
+      final timerToUpdate = activeTimers.firstWhere((t) => t.id == data['id']);
+      timerToUpdate.nameColor = data['nameColor'] as int?;
       await saveTimersToDisk(activeTimers);
       service.invoke('updateTimers', {
         'timers': activeTimers.map((t) => t.toJson()).toList(),
@@ -398,6 +441,20 @@ void onStart(ServiceInstance service) async {
         'timers': activeTimers.map((t) => t.toJson()).toList(),
       });
       flutterLocalNotificationsPlugin.cancel(timerToUpdate.id.hashCode);
+    } catch (e) {
+      // Timer tidak ditemukan
+    }
+  });
+
+  service.on('updateTimerNameColor').listen((data) async {
+    if (data == null) return;
+    try {
+      final timerToUpdate = activeTimers.firstWhere((t) => t.id == data['id']);
+      timerToUpdate.nameColor = data['nameColor'] as int?;
+      await saveTimersToDisk(activeTimers);
+      service.invoke('updateTimers', {
+        'timers': activeTimers.map((t) => t.toJson()).toList(),
+      });
     } catch (e) {
       // Timer tidak ditemukan
     }

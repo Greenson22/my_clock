@@ -8,6 +8,7 @@ class CountdownTimer {
   bool isDone;
   String? alarmSound;
   String? iconChar;
+  int? nameColor;
 
   CountdownTimer({
     required this.id,
@@ -18,6 +19,7 @@ class CountdownTimer {
     this.isDone = false,
     this.alarmSound,
     this.iconChar,
+    this.nameColor,
   });
 
   Map<String, dynamic> toJson() => {
@@ -29,6 +31,7 @@ class CountdownTimer {
     'isDone': isDone,
     'alarmSound': alarmSound,
     'iconChar': iconChar,
+    'nameColor': nameColor,
   };
 
   factory CountdownTimer.fromJson(Map<String, dynamic> json) => CountdownTimer(
@@ -40,5 +43,6 @@ class CountdownTimer {
     isDone: json['isDone'] as bool? ?? false,
     alarmSound: json['alarmSound'] as String?,
     iconChar: json['iconChar'] as String?,
+    nameColor: json['nameColor'] as int?,
   );
 }

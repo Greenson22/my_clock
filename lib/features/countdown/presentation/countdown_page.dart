@@ -170,6 +170,7 @@ class _CountdownPageState extends State<CountdownPage> {
             required name,
             required durationSeconds,
             required alarmSound,
+            required nameColor,
           }) {
             if (durationSeconds > 0) {
               _service.invoke('addTimer', {
@@ -177,6 +178,7 @@ class _CountdownPageState extends State<CountdownPage> {
                 'name': name.isEmpty ? defaultTimerName : name,
                 'alarmSound': alarmSound,
                 'iconChar': iconChar,
+                'nameColor': nameColor,
               });
             }
           },
@@ -220,6 +222,7 @@ class _CountdownPageState extends State<CountdownPage> {
             required name,
             required durationSeconds,
             required alarmSound,
+            required nameColor,
           }) {
             if (iconChar != null && iconChar != timer.iconChar) {
               _service.invoke('updateTimerIcon', {
@@ -244,6 +247,12 @@ class _CountdownPageState extends State<CountdownPage> {
               _service.invoke('updateTimerAlarmSound', {
                 'id': timer.id,
                 'alarmSound': alarmSound,
+              });
+            }
+            if (nameColor != timer.nameColor) {
+              _service.invoke('updateTimerNameColor', {
+                'id': timer.id,
+                'nameColor': nameColor,
               });
             }
           },

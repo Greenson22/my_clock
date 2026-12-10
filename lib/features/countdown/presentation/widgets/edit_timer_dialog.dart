@@ -5,6 +5,7 @@ import '../../../../core/presentation/widgets/base_popup_dialog.dart';
 import '../../service/countdown_model.dart';
 import '../../service/countdown_utils.dart';
 import 'alarm_sound_picker_dialog.dart';
+import 'timer_color_picker_dialog.dart';
 
 class EditTimerDialog extends StatefulWidget {
   final CountdownTimer? timer;
@@ -13,6 +14,7 @@ class EditTimerDialog extends StatefulWidget {
     required String name,
     required int durationSeconds,
     required String? alarmSound,
+    required int? nameColor,
   })
   onSave;
 
@@ -29,6 +31,7 @@ class _EditTimerDialogState extends State<EditTimerDialog> {
   late int _minutes;
   late int _seconds;
   String? _alarmSoundPath;
+  int? _nameColor;
 
   late final FixedExtentScrollController _hoursController;
   late final FixedExtentScrollController _minutesController;
@@ -48,6 +51,7 @@ class _EditTimerDialogState extends State<EditTimerDialog> {
       text: widget.timer?.name ?? defaultTimerName,
     );
     _alarmSoundPath = widget.timer?.alarmSound;
+    _nameColor = widget.timer?.nameColor;
 
     final totalSeconds =
         widget.timer?.initialDurationSeconds ??
@@ -271,6 +275,49 @@ class _EditTimerDialogState extends State<EditTimerDialog> {
                 ],
               ],
             ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final picked = await showTimerColorPickerDialog(
+                        context,
+                        timerName: _nameController.text.trim(),
+                        initialColorValue: _nameColor,
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          _nameColor = picked;
+                        });
+                      }
+                    },
+                    icon: Icon(
+                      Icons.palette_outlined,
+                      color: _nameColor != null ? Color(_nameColor!) : null,
+                    ),
+                    label: Text(
+                      _nameColor != null
+                          ? 'Warna Nama: Kustom'
+                          : 'Warna Nama: Default',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                if (_nameColor != null) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Reset warna nama',
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      setState(() {
+                        _nameColor = null;
+                      });
+                    },
+                  ),
+                ],
+              ],
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -394,6 +441,7 @@ class _EditTimerDialogState extends State<EditTimerDialog> {
                   name: _nameController.text,
                   durationSeconds: durationSeconds,
                   alarmSound: _alarmSoundPath,
+                  nameColor: _nameColor,
                 );
                 Navigator.of(context).pop();
               },
